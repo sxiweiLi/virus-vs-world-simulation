@@ -1,0 +1,6 @@
+streamlit>=1.33.0
+numpy
+pandas
+plotly
+openai
+python-dotenv
