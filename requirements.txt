@@ -1,6 +1,10 @@
-streamlit>=1.33.0
 numpy
 pandas
+pygame>=2.5.0
+# Legacy Streamlit/Plotly UI is no longer the primary entry point. They are
+# kept as optional dependencies so the old `app.py` still runs for reference;
+# the live testing UI is now the Pygame app at `pygame_app.py`.
+streamlit>=1.33.0
 plotly
 openai
 python-dotenv

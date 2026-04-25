@@ -5,6 +5,7 @@ This module hosts the Streamlit application: layout, session state, wiring
 between the SEIR engine, UI panels, data sources, and optional AI event
 generation. Run with: streamlit run app.py
 """
+#Copy and paste the contents from line 8 to run the program.
 #cd "c:\Users\wayne\OneDrive\Desktop\virus simulation\virus_vs_world"; python -m pip install -r requirements.txt; python -m streamlit run app.py
 from __future__ import annotations
 
@@ -20,6 +21,7 @@ import streamlit as st
 from ai.event_generator import sample_random_global_event
 from data.simulation_data import SimulationData
 from engine.seir_model import SEIRParameters, SEIRState, step_seir, step_stochastic
+from ui.multi_region import render_multi_region_section
 
 ROLE_VIRUS = "Virus Team"
 ROLE_RESEARCH = "Research Team"
@@ -211,6 +213,11 @@ def display_seir_chart(
         margin=dict(l=48, r=24, t=72, b=48),
         hovermode="x unified",
         template="plotly_white",
+        # Stable uirevision tells Plotly to diff traces in-place across the
+        # 300 ms fragment ticks instead of fully re-mounting the chart. Without
+        # this, the DOM accumulates garbage on every redraw and the page goes
+        # blank after ~10 s of live simulation.
+        uirevision="seir-live",
     )
     fig.update_xaxes(showgrid=True, zeroline=False)
 
@@ -227,7 +234,7 @@ def display_seir_chart(
     y_top = current_max * Y_AXIS_HEADROOM if current_max > 0.0 else 1.0
     fig.update_yaxes(showgrid=True, zeroline=False, range=[0.0, y_top])
 
-    st.plotly_chart(fig, use_container_width=True, key="live_seir_chart")
+    st.plotly_chart(fig, width="stretch", key="live_seir_chart")
 
 
 def _daily_totals(df: pd.DataFrame, column: str) -> pd.DataFrame:
@@ -289,11 +296,15 @@ def display_daily_distribution_chart(
         template="plotly_white",
         bargap=0.1,
         showlegend=False,
+        # Mode-keyed uirevision so toggling Daily infections ↔ Daily deaths
+        # gets a clean re-render, while consecutive ticks within the same mode
+        # diff in place (no DOM tear-down).
+        uirevision=f"daily-{mode}",
     )
     fig.update_xaxes(showgrid=True, zeroline=False)
     fig.update_yaxes(showgrid=True, zeroline=False, rangemode="tozero")
 
-    st.plotly_chart(fig, use_container_width=True, key=chart_key)
+    st.plotly_chart(fig, width="stretch", key=chart_key)
 
 
 def _clear_economy_state() -> None:
@@ -1138,3 +1149,8 @@ elif not st.session_state.sim_running and _simulation_log_empty():
     st.info("Press **Start** to seed day 0 and stream the outbreak in real time.")
 
 realtime_chart_fragment()
+
+# Multi-region travel-model section. Lives at the bottom of the page in a
+# clearly labeled section with its own sidebar expander; entirely independent
+# of the single-region SEIR simulation above.
+render_multi_region_section()
