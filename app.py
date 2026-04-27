@@ -787,11 +787,6 @@ def realtime_chart_fragment() -> None:
     log_frame = st.session_state.sim_log.to_dataframe()
     display_seir_chart(log_frame, visible=visibility)
 
-    # Daily distribution chart with a toggle for switching between new
-    # infections and new deaths. The radio lives inside the fragment so its
-    # onchange triggers a fragment-only rerun (no full-page reload, sim keeps
-    # running). We vary the Plotly ``key`` so hidden state isn't reused
-    # across the two views.
     st.markdown("**Daily distribution**")
     view = st.radio(
         "Distribution view",

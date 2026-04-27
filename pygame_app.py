@@ -487,7 +487,7 @@ class VirusApp:
             matrix=self.sim.P,
             row_labels=labels,
             col_labels=labels,
-            subtitle="rows = from   |   cols = to",
+            subtitle="rows=from, cols=to | P[i,j] relocates any resident; E[I movers]=P[i,j]*I_i",
         )
 
     def _draw_focus(self) -> None:
